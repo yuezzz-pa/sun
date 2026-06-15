@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>太阳能热水器：快速升温 · 37°C金黄 45°C浅红 · 舒缓对流循环</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background: linear-gradient(145deg, #cfe9ff 0%, #a0c4e8 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', 'Roboto', system-ui, 'Noto Sans', sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .sim-card {
+            max-width: 700px;
+            width: 100%;
+            background: rgba(255, 248, 225, 0.96);
+            border-radius: 2.5rem;
+            box-shadow: 0 25px 40px rgba(0, 0, 0, 0.25);
+            backdrop-filter: blur(2px);
+            overflow: hidden;
+            transition: 0.2s;
+            padding: 1.2rem 1.5rem 1.8rem 1.5rem;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 1.7rem;
+            margin: 0 0 0.2rem 0;
+            color: #e67e22;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .sub {
+            color: #2c3e66;
+            font-size: 0.85rem;
+            margin-bottom: 1.2rem;
+            border-bottom: 1px solid #ffb347;
+            display: inline-block;
+            padding-bottom: 5px;
+        }
+
+        .tank-container {
+            background: #fff2df;
+            border-radius: 2rem;
+            padding: 0.6rem;
+            box-shadow: inset 0 0 0 2px #fdebb3, 0 8px 18px rgba(0,0,0,0.1);
+        }
+        canvas {
+            display: block;
+            margin: 0 auto;
+            background: #fef7e0;
+            border-radius: 1.2rem;
+            width: 100%;
+            height: auto;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .temp-area {
+            margin: 0.8rem 0 0.5rem 0;
+        }
+        .temp-value {
+            font-size: 2.7rem;
+            font-weight: 800;
+            color: #c2410c;
+            background: #fff0db;
+            display: inline-block;
+            padding: 0.2rem 1.2rem;
+            border-radius: 3rem;
+            font-family: monospace;
+            letter-spacing: 2px;
+        }
+        .temp-label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #5e3a1c;
+            margin-top: 5px;
+        }
+
+        .heat-btn {
+            background: #f97316;
+            border: none;
+            width: 80%;
+            max-width: 280px;
+            padding: 14px 0;
+            border-radius: 60px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            cursor: pointer;
+            margin: 16px auto 12px;
+            transition: 0.2s;
+            box-shadow: 0 5px 0 #b45309;
+            letter-spacing: 2px;
+        }
+        .heat-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #b45309;
+        }
+        .heat-btn.active {
+            background: #f59e0b;
+            box-shadow: 0 5px 0 #d97706;
+        }
+
+        .principle-note {
+            background: #f6e5c3;
+            border-radius: 1.5rem;
+            padding: 0.7rem;
+            font-size: 0.85rem;
+            color: #5a3e1b;
+            margin-top: 1rem;
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .note-icon {
+            background: #ffedd5;
+            border-radius: 30px;
+            padding: 4px 12px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        footer {
+            font-size: 0.7rem;
+            color: #8b6b3c;
+            margin-top: 1rem;
+        }
+        @media (max-width: 550px) {
+            .sim-card { padding: 1rem; }
+            .heat-btn { width: 100%; font-size: 1.3rem; }
+            .temp-value { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="sim-card">
+    <h1>
+        <span>☀️ 太阳能热水器</span>
+        <span style="font-size: 1.3rem;">♻️ 热升冷降</span>
+    </h1>
+    <div class="sub">⚡ 快速升温 · 37°C金黄 45°C浅红 · 对流循环速度舒缓</div>
+
+    <div class="tank-container">
+        <canvas id="tankCanvas" width="600" height="340" style="width:100%; height:auto; max-width:600px; aspect-ratio:600/340"></canvas>
+    </div>
+
+    <div class="temp-area">
+        <span class="temp-value" id="waterTempDisplay">28.5</span><span class="temp-label"> °C</span>
+        <div class="temp-label">💧 当前水温 &nbsp;&nbsp; 🎨 37°C变金黄 → 45°C浅红 → 更高炽红</div>
+    </div>
+
+    <button id="heatToggleBtn" class="heat-btn">🌞 开始加热</button>
+
+    <div class="principle-note">
+        <div class="note-icon">☀️ 太阳光照加热底部</div>
+        <div class="note-icon">🔥 热水上升 ↑</div>
+        <div class="note-icon">❄️ 冷水下降 ↓</div>
+        <div class="note-icon">🔄 对流循环全箱变热（速度减缓）</div>
+    </div>
+    <footer>
+        💡 点击「开始加热」模拟集热器工作 → 升温约0.5°C/秒，颜色从深蓝迅速变为金黄(37°C)，再变浅红(45°C)，同时热水上升/冷水下降的粒子运动明显减慢，便于观察分层。
+    </footer>
+</div>
+
+<script>
+    (function(){
+        // ========== 热力学参数 (升温速率 ~0.5°C/秒) ==========
+        let waterTemp = 28.5;          // 初始水温 °C
+        const AMBIENT_TEMP = 20.0;     // 环境温度
+        const WATER_MASS = 8;           // kg
+        const SPECIFIC_HEAT = 4184;     // J/(kg·°C)
+        const HEAT_CAPACITY = WATER_MASS * SPECIFIC_HEAT; // 33472 J/°C
+        
+        let heatingActive = false;      // 加热按钮状态
+        let solarPower = 17500;          // 加热功率 W → ~0.52°C/秒
+        let heatLossCoeff = 1.2;        // 散热系数 W/°C
+        
+        let lastFrameTime = performance.now();
+        let animationId = null;
+        
+        // 粒子系统 (数量不变)
+        const PARTICLES_COUNT = 36;
+        let particles = [];
+        
+        const tankRect = { x: 70, y: 55, w: 460, h: 260 };
+        
+        // 路径点 (未修改)
+        function getPathPoint(t) {
+            const upStart = { x: tankRect.x + tankRect.w * 0.72, y: tankRect.y + tankRect.h - 16 };
+            const upEnd   = { x: tankRect.x + tankRect.w * 0.72, y: tankRect.y + 18 };
+            const topLeft  = { x: tankRect.x + tankRect.w * 0.28, y: tankRect.y + 18 };
+            const downEnd  = { x: tankRect.x + tankRect.w * 0.28, y: tankRect.y + tankRect.h - 16 };
+            const bottomRight = { x: tankRect.x + tankRect.w * 0.72, y: tankRect.y + tankRect.h - 16 };
+            
+            if (t <= 0.35) {
+                let r = t / 0.35;
+                return { x: upStart.x + (upEnd.x - upStart.x) * r, y: upStart.y + (upEnd.y - upStart.y) * r };
+            } else if (t <= 0.55) {
+                let r = (t - 0.35) / 0.20;
+                return { x: upEnd.x + (topLeft.x - upEnd.x) * r, y: upEnd.y + (topLeft.y - upEnd.y) * r };
+            } else if (t <= 0.85) {
+                let r = (t - 0.55) / 0.30;
+                return { x: topLeft.x + (downEnd.x - topLeft.x) * r, y: topLeft.y + (downEnd.y - topLeft.y) * r };
+            } else {
+                let r = (t - 0.85) / 0.15;
+                return { x: downEnd.x + (bottomRight.x - downEnd.x) * r, y: downEnd.y + (bottomRight.y - downEnd.y) * r };
+            }
+        }
+        
+        function initParticles() {
+            particles = [];
+            for (let i = 0; i < PARTICLES_COUNT; i++) {
+                particles.push({
+                    progress: i / PARTICLES_COUNT,
+                    speedFactor: 0.5 + Math.random() * 0.6,   // 降低个体速度差异，进一步减慢平均速度
+                });
+            }
+        }
+        
+        // ========== 关键修改：大幅减慢粒子对流速度 ==========
+        function updateParticles(deltaSec) {
+            if (deltaSec > 0.05) deltaSec = 0.05;
+            // 降低基础强度，使整体循环显著变慢
+            let intensity = 0.18;          // 原为0.5，调低
+            if (heatingActive) intensity += 0.25;  // 原为0.9，加热时增加幅度也减小
+            let tempDiff = Math.min(0.9, Math.max(0, (waterTemp - AMBIENT_TEMP) / 55));
+            intensity += tempDiff * 0.25;   // 原为0.7，温差贡献也大幅降低
+            
+            // 速度上限和下限都降低，保证运动舒缓
+            let speed = Math.min(0.48, Math.max(0.12, intensity));
+            
+            for (let p of particles) {
+                let step = deltaSec * speed * p.speedFactor;
+                p.progress += step;
+                if (p.progress >= 1.0) p.progress -= 1.0;
+            }
+        }
+        
+        function updateWaterTemperature(deltaSec) {
+            let powerIn = heatingActive ? solarPower : 0;
+            let lossPower = heatLossCoeff * (waterTemp - AMBIENT_TEMP);
+            let netPower = powerIn - lossPower;
+            let deltaTemp = (netPower * deltaSec) / HEAT_CAPACITY;
+            let newTemp = waterTemp + deltaTemp;
+            if (newTemp < AMBIENT_TEMP - 0.5) newTemp = AMBIENT_TEMP - 0.5;
+            if (newTemp > 92) newTemp = 92;
+            waterTemp = newTemp;
+            document.getElementById('waterTempDisplay').innerText = waterTemp.toFixed(1);
+        }
+        
+        // ========== 颜色映射 (保持不变：37°C金黄，45°C浅红) ==========
+        function getWaterHue(temp) {
+            let t = Math.min(90, Math.max(20, temp));
+            if (t <= 37) {
+                let ratio = (t - 20) / 17;
+                return 235 - ratio * (235 - 55);
+            } else if (t <= 45) {
+                let ratio = (t - 37) / 8;
+                return 55 - ratio * (55 - 15);
+            } else if (t <= 70) {
+                let ratio = (t - 45) / 25;
+                return 15 - ratio * (15 - 5);
+            } else {
+                let ratio = (t - 70) / 20;
+                return 5 - ratio * 5;
+            }
+        }
+        
+        function getWaterColor(temp) {
+            let hue = getWaterHue(temp);
+            let sat = 65 + (temp - 20) / 70 * 33;
+            sat = Math.min(98, Math.max(65, sat));
+            let light = 52 + (temp - 20) / 70 * 28;
+            light = Math.min(80, Math.max(52, light));
+            return `hsl(${hue}, ${sat}%, ${light}%)`;
+        }
+        
+        function getParticleColor(temp, posY) {
+            let baseHue = getWaterHue(temp);
+            let yRatio = (posY - tankRect.y) / tankRect.h;
+            let finalHue = baseHue;
+            if (yRatio > 0.7) finalHue = Math.max(5, baseHue - 12);
+            if (yRatio < 0.3) finalHue = Math.min(235, baseHue + 25);
+            return `hsl(${finalHue}, 88%, 68%)`;
+        }
+        
+        // ---------- canvas 绘图 (与原始完全一致，未修改) ----------
+        const canvas = document.getElementById('tankCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = 600;
+        canvas.height = 340;
+        
+        function drawSun() {
+            const sunX = 45, sunY = 48;
+            let intensity = 0.4;
+            if (heatingActive) intensity = 1.0;
+            let tempFactor = Math.min(0.8, Math.max(0, (waterTemp - 25) / 65));
+            let glowSize = 28 + intensity * 20 + tempFactor * 8;
+            ctx.shadowBlur = 0;
+            ctx.beginPath();
+            ctx.arc(sunX, sunY, glowSize, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(255, 200, 80, ${0.3 + intensity * 0.5})`;
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(sunX, sunY, 24, 0, Math.PI * 2);
+            let sunGrd = ctx.createRadialGradient(sunX-5, sunY-5, 5, sunX, sunY, 26);
+            sunGrd.addColorStop(0, "#FFD966");
+            sunGrd.addColorStop(1, intensity > 0.5 ? "#ff9f2e" : "#f7b05e");
+            ctx.fillStyle = sunGrd;
+            ctx.fill();
+            let rayCount = 14;
+            for (let i = 0; i < rayCount; i++) {
+                let angle = (i / rayCount) * Math.PI * 2;
+                let dx = Math.cos(angle);
+                let dy = Math.sin(angle);
+                let length = 10 + intensity * 20;
+                ctx.beginPath();
+                ctx.moveTo(sunX + dx * 28, sunY + dy * 28);
+                ctx.lineTo(sunX + dx * (28 + length), sunY + dy * (28 + length));
+                ctx.lineWidth = 3 + intensity * 4;
+                ctx.strokeStyle = `rgba(255, 215, 100, ${0.6 + intensity * 0.4})`;
+                ctx.stroke();
+            }
+            if (heatingActive) {
+                ctx.beginPath();
+                ctx.arc(sunX-3, sunY-3, 7, 0, Math.PI*2);
+                ctx.fillStyle = "rgba(255,255,210,0.9)";
+                ctx.fill();
+            }
+        }
+        
+        function drawWaterBody() {
+            ctx.fillStyle = "#fff5e8";
+            ctx.shadowBlur = 0;
+            ctx.beginPath();
+            ctx.roundRect(tankRect.x, tankRect.y, tankRect.w, tankRect.h, 28);
+            ctx.fill();
+            ctx.strokeStyle = "#d9b48b";
+            ctx.lineWidth = 2.2;
+            ctx.stroke();
+            
+            let waterColor = getWaterColor(waterTemp);
+            ctx.fillStyle = waterColor;
+            ctx.globalAlpha = 0.92;
+            ctx.beginPath();
+            ctx.roundRect(tankRect.x+3, tankRect.y+3, tankRect.w-6, tankRect.h-6, 24);
+            ctx.fill();
+            ctx.globalAlpha = 1;
+            ctx.fillStyle = "rgba(255,255,240,0.35)";
+            ctx.fillRect(tankRect.x+5, tankRect.y+5, tankRect.w-10, 18);
+            let gradient = ctx.createLinearGradient(tankRect.x, tankRect.y+tankRect.h-20, tankRect.x, tankRect.y+tankRect.h);
+            gradient.addColorStop(0, "rgba(255,100,0,0)");
+            gradient.addColorStop(1, heatingActive ? "rgba(255,80,0,0.4)" : "rgba(200,100,0,0.1)");
+            ctx.fillStyle = gradient;
+            ctx.fillRect(tankRect.x, tankRect.y+tankRect.h-30, tankRect.w, 30);
+        }
+        
+        function drawCollector() {
+            let collectorRect = { x: tankRect.x + tankRect.w*0.32, y: tankRect.y + tankRect.h - 20, w: tankRect.w*0.36, h: 16 };
+            ctx.beginPath();
+            ctx.roundRect(collectorRect.x, collectorRect.y, collectorRect.w, collectorRect.h, 8);
+            ctx.fillStyle = "#c2410c";
+            ctx.fill();
+            if (heatingActive) {
+                ctx.beginPath();
+                ctx.roundRect(collectorRect.x-3, collectorRect.y-3, collectorRect.w+6, collectorRect.h+6, 10);
+                ctx.fillStyle = "rgba(255, 140, 0, 0.6)";
+                ctx.fill();
+                for (let i=0; i<6; i++) {
+                    ctx.beginPath();
+                    ctx.moveTo(collectorRect.x + collectorRect.w/2 + (i-3)*10, collectorRect.y-6);
+                    ctx.lineTo(collectorRect.x + collectorRect.w/2 + (i-3)*10 - 5, collectorRect.y-16);
+                    ctx.lineTo(collectorRect.x + collectorRect.w/2 + (i-3)*10 + 5, collectorRect.y-16);
+                    ctx.fillStyle = "#ffaa55";
+                    ctx.fill();
+                }
+                ctx.fillStyle = "#ffeecc";
+                ctx.font = "bold 11px system-ui";
+                ctx.fillText("☀️ 强光加热中 ⚡", collectorRect.x+collectorRect.w/2-45, collectorRect.y-10);
+            } else {
+                ctx.fillStyle = "#9b5e2c";
+                ctx.beginPath();
+                ctx.roundRect(collectorRect.x, collectorRect.y, collectorRect.w, collectorRect.h, 8);
+                ctx.fill();
+                ctx.fillStyle = "#aa8040";
+                ctx.font = "bold 10px system-ui";
+                ctx.fillText("❄️ 待集热", collectorRect.x+collectorRect.w/2-25, collectorRect.y-5);
+            }
+        }
+        
+        function drawFlowAndParticles() {
+            let upArrowX = tankRect.x + tankRect.w * 0.73;
+            let upY1 = tankRect.y + tankRect.h - 38;
+            let upY2 = tankRect.y + 32;
+            ctx.beginPath();
+            ctx.moveTo(upArrowX, upY1);
+            ctx.lineTo(upArrowX, upY2);
+            ctx.lineWidth = 4;
+            ctx.strokeStyle = "#e25822";
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(upArrowX-8, upY2+10);
+            ctx.lineTo(upArrowX, upY2);
+            ctx.lineTo(upArrowX+8, upY2+10);
+            ctx.fillStyle = "#e25822";
+            ctx.fill();
+            ctx.fillStyle = "#b64926";
+            ctx.font = "bold 13px 'Segoe UI'";
+            ctx.fillText("↑ 热水上升", upArrowX-42, upY2-6);
+            
+            let downArrowX = tankRect.x + tankRect.w * 0.27;
+            let downY1 = tankRect.y + 38;
+            let downY2 = tankRect.y + tankRect.h - 40;
+            ctx.beginPath();
+            ctx.moveTo(downArrowX, downY1);
+            ctx.lineTo(downArrowX, downY2);
+            ctx.strokeStyle = "#3b82f6";
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(downArrowX-7, downY2-11);
+            ctx.lineTo(downArrowX, downY2);
+            ctx.lineTo(downArrowX+7, downY2-11);
+            ctx.fillStyle = "#3b82f6";
+            ctx.fill();
+            ctx.fillStyle = "#1e4a8a";
+            ctx.fillText("↓ 冷水下沉", downArrowX-45, downY2-8);
+            
+            for (let p of particles) {
+                let pos = getPathPoint(p.progress);
+                let particleColor = getParticleColor(waterTemp, pos.y);
+                ctx.beginPath();
+                ctx.arc(pos.x, pos.y, 5.8, 0, Math.PI*2);
+                ctx.fillStyle = particleColor;
+                ctx.shadowBlur = 6;
+                ctx.fill();
+                ctx.shadowBlur = 0;
+                ctx.beginPath();
+                ctx.arc(pos.x-1.5, pos.y-1.5, 2, 0, Math.PI*2);
+                ctx.fillStyle = "#fffbe6";
+                ctx.fill();
+            }
+        }
+        
+        function drawTempIndicators() {
+            ctx.font = "bold 16px 'Segoe UI'";
+            ctx.fillStyle = "#31241c";
+            ctx.fillText(`${waterTemp.toFixed(1)}°C`, tankRect.x + tankRect.w - 65, tankRect.y + 33);
+            ctx.font = "italic 11px system-ui";
+            ctx.fillStyle = "#8b5a2b";
+            ctx.fillText("🔥 热区上升（舒缓）", tankRect.x+12, tankRect.y+28);
+            ctx.fillText("❄️ 冷区下沉（舒缓）", tankRect.x+12, tankRect.y+tankRect.h-12);
+            let grad = ctx.createLinearGradient(tankRect.x+10, tankRect.y+tankRect.h-8, tankRect.x+tankRect.w-10, tankRect.y+tankRect.h-8);
+            grad.addColorStop(0, "#2c7da0");
+            grad.addColorStop(0.2, "#facc15");
+            grad.addColorStop(0.45, "#f97316");
+            grad.addColorStop(1, "#dc2626");
+            ctx.fillStyle = grad;
+            ctx.fillRect(tankRect.x+10, tankRect.y+tankRect.h-8, tankRect.w-20, 7);
+            ctx.fillStyle = "#4b2e1a";
+            ctx.fillText("冷 ← 水温颜色 → 热", tankRect.x+tankRect.w-120, tankRect.y+tankRect.h-2);
+        }
+        
+        function drawSunbeams() {
+            if (!heatingActive) return;
+            let beamAlpha = 0.32 + Math.sin(Date.now() / 550) * 0.15;
+            ctx.save();
+            ctx.globalAlpha = beamAlpha;
+            for (let i = 0; i < 8; i++) {
+                ctx.beginPath();
+                ctx.moveTo(80, 50);
+                ctx.lineTo(130 + i*50, tankRect.y + tankRect.h - 18);
+                ctx.lineTo(80 + i*42, tankRect.y + tankRect.h - 18);
+                ctx.fillStyle = `rgba(255, 220, 100, 0.7)`;
+                ctx.fill();
+            }
+            ctx.restore();
+        }
+        
+        function drawFullScene() {
+            if (!ctx) return;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            let skyGrd = ctx.createLinearGradient(0, 0, 0, 180);
+            skyGrd.addColorStop(0, "#f9e2a1");
+            skyGrd.addColorStop(1, "#fce4b2");
+            ctx.fillStyle = skyGrd;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            drawSun();
+            drawSunbeams();
+            drawWaterBody();
+            drawCollector();
+            drawFlowAndParticles();
+            drawTempIndicators();
+            
+            ctx.strokeStyle = "#e0b082";
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(5, 5, canvas.width-10, canvas.height-10);
+        }
+        
+        function animate(now) {
+            let delta = Math.min(0.05, (now - lastFrameTime) / 1000);
+            if (delta > 0.002) {
+                updateWaterTemperature(delta);
+                updateParticles(delta);
+                drawFullScene();
+            }
+            lastFrameTime = now;
+            animationId = requestAnimationFrame(animate);
+        }
+        
+        const heatBtn = document.getElementById('heatToggleBtn');
+        function toggleHeating() {
+            heatingActive = !heatingActive;
+            if (heatingActive) {
+                heatBtn.innerHTML = "☀️ 强光加热中 · 点击停止 🔥";
+                heatBtn.style.background = "#e67e22";
+                heatBtn.classList.add('active');
+            } else {
+                heatBtn.innerHTML = "🌞 开始太阳加热";
+                heatBtn.style.background = "#f97316";
+                heatBtn.classList.remove('active');
+            }
+        }
+        heatBtn.addEventListener('click', toggleHeating);
+        
+        // 确保 roundRect 方法存在
+        if (!CanvasRenderingContext2D.prototype.roundRect) {
+            CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
+                if (w < 2 * r) r = w / 2;
+                if (h < 2 * r) r = h / 2;
+                this.moveTo(x+r, y);
+                this.lineTo(x+w-r, y);
+                this.quadraticCurveTo(x+w, y, x+w, y+r);
+                this.lineTo(x+w, y+h-r);
+                this.quadraticCurveTo(x+w, y+h, x+w-r, y+h);
+                this.lineTo(x+r, y+h);
+                this.quadraticCurveTo(x, y+h, x, y+h-r);
+                this.lineTo(x, y+r);
+                this.quadraticCurveTo(x, y, x+r, y);
+                return this;
+            };
+        }
+        
+        initParticles();
+        drawFullScene();
+        document.getElementById('waterTempDisplay').innerText = waterTemp.toFixed(1);
+        
+        lastFrameTime = performance.now();
+        animationId = requestAnimationFrame(animate);
+        
+        window.addEventListener('beforeunload', () => {
+            if (animationId) cancelAnimationFrame(animationId);
+        });
+    })();
+</script>
+</body>
+</html>
